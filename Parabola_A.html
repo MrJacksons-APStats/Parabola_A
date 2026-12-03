@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Parabola Models: Finding a</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+/* Activity id: parabola-a-practice */
+:root{
+  --bg:#EEF2F8; --surface:#FFFFFF; --ink:#1A1F2B; --muted:#4A5870; --line:#C9D3E2;
+  --navy:#00274C; --navy-2:#1B3A5C; --maize:#FFCB05; --maize-soft:#FFF4C2; --mist:#EEF2F7;
+  --good:#1B7A4A; --good-soft:#DDF3E6; --bad:#B3261E; --bad-soft:#FBE3E1; --field:#F6F8FC;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:1.125rem;line-height:1.5}
+button,input{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--maize);outline-offset:2px}
+.wrap{max-width:880px;margin:0 auto;padding:0 1rem}
+header.top{background:var(--navy);color:#fff;border-bottom:6px solid var(--maize)}
+header .wrap{padding-top:1.2rem;padding-bottom:1rem;display:flex;align-items:center;justify-content:space-between;gap:.6rem 1rem;flex-wrap:wrap}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(1.5rem,4vw,2.2rem);line-height:1.1;margin:0}
+h1 .hl{color:var(--maize)}
+.stats{display:flex;gap:.5rem;flex-wrap:wrap}
+.chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:.2rem .8rem;font-size:.95rem;white-space:nowrap}
+.chip b{color:var(--maize);font-family:var(--display);font-size:1.05rem}
+main.wrap{padding-top:1.2rem;padding-bottom:2rem}
+.lead{margin:0 0 1rem;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.2rem 1.2rem 1.4rem}
+.probhead{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin-bottom:.4rem}
+.probhead .em{font-size:2rem;line-height:1}
+.probhead h2{font-family:var(--display);font-weight:800;font-size:1.45rem;margin:0;flex:1;min-width:10rem}
+.scen{margin:0 0 .9rem;font-size:1.15rem}
+figure.viz{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#F7FAFE}
+figure.viz svg{display:block;width:100%;height:auto}
+figcaption{display:flex;flex-wrap:wrap;gap:.3rem 1.1rem;padding:.5rem .8rem;font-size:.95rem;color:var(--muted);border-top:1px solid var(--line);background:var(--surface)}
+.key{display:inline-flex;align-items:center;gap:.4rem}
+figure.viz figcaption .key svg{width:34px;height:12px;flex:none}
+.toolbar{display:flex;justify-content:flex-end;gap:.6rem;flex-wrap:wrap;margin:.8rem 0 0}
+.btn{border:0;border-radius:8px;padding:.6rem 1.2rem;font-weight:700;cursor:pointer;background:var(--navy);color:#fff;font-size:1.05rem}
+.btn:hover{background:var(--navy-2)}
+.btn.go{background:var(--maize);color:var(--navy)}
+.btn.go:hover{background:#F2BD00}
+.btn.help{background:var(--surface);color:var(--navy);border:2px solid var(--navy)}
+.btn.help:hover{background:var(--mist)}
+.btn.small{padding:.35rem .8rem;font-size:.95rem}
+.btn.quiet{background:transparent;color:var(--muted);text-decoration:underline;padding:.3rem;font-size:1rem}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+.help{margin-top:.8rem;border:2px solid var(--maize);background:var(--maize-soft);border-radius:12px;padding:1rem 1.1rem}
+.help h3{margin:0 0 .5rem;font-family:var(--display);font-weight:800;font-size:1.15rem;color:var(--navy)}
+.help ol{margin:0;padding:0;list-style:none;counter-reset:hs}
+.help li{counter-increment:hs;position:relative;padding:.6rem 0 .6rem 2.6rem;border-top:1px solid #EBD98A}
+.help li:first-child{border-top:0}
+.help li::before{content:counter(hs);position:absolute;left:0;top:.6rem;width:1.9rem;height:1.9rem;border-radius:50%;background:var(--navy);color:var(--maize);display:grid;place-items:center;font-family:var(--display);font-weight:800}
+.help li b.t{display:block;color:var(--navy)}
+.help .row{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.6rem}
+.mline{display:block;font-family:var(--display);font-weight:600;font-size:1.25rem;margin:.35rem 0 .35rem .3rem}
+
+.stepbox{border-top:2px solid var(--line);margin-top:1.2rem;padding-top:1.1rem}
+.stephead{display:flex;align-items:center;gap:.6rem;margin:0 0 .7rem;font-size:1.15rem;flex-wrap:wrap}
+.badge{background:var(--maize);color:var(--navy);border-radius:999px;padding:.1rem .7rem;font-family:var(--display);font-weight:800;font-size:.95rem;white-space:nowrap}
+.stepbox.done .badge::after{content:" ✓"}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+@media (max-width:560px){.choices{grid-template-columns:1fr}}
+.choice{display:flex;gap:.8rem;align-items:center;text-align:left;background:var(--field);border:2px solid var(--line);border-radius:12px;padding:.7rem .8rem;cursor:pointer}
+.choice:hover{border-color:var(--navy-2)}
+.choice[aria-pressed="true"]{border-color:var(--navy);background:var(--maize-soft);box-shadow:inset 0 0 0 2px var(--maize)}
+.choice svg{width:104px;height:60px;flex:none}
+.choice b{display:block;color:var(--navy);font-size:1.08rem}
+.choice span{display:block;font-size:.98rem;color:var(--muted);line-height:1.35}
+.choice:disabled{cursor:default}
+
+.arow{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;font-family:var(--display);font-weight:600;font-size:1.8rem}
+.frac{display:inline-flex;flex-direction:column;align-items:center;gap:.25rem}
+.frac .bar{display:block;width:100%;height:3px;border-radius:2px;background:var(--ink)}
+.box{font-family:var(--display);font-weight:600;font-size:1.4rem;text-align:center;padding:.3rem .4rem;border-radius:10px;border:2px solid var(--line);background:var(--field);width:6rem}
+.box:focus{border-color:var(--navy)}
+.box:disabled{opacity:.8}
+.eqrow{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;font-family:var(--display);font-weight:600;font-size:1.6rem}
+.eqwrap{position:relative;flex:1;min-width:14rem;display:flex;gap:.4rem}
+#eq{flex:1;min-width:0;width:auto;text-align:left;font-size:1.35rem;padding:.35rem .6rem}
+#eq.expmode{border-color:var(--maize);box-shadow:0 0 0 3px var(--maize-soft)}
+.expflag{position:absolute;right:3.6rem;top:-.85rem;background:var(--maize);color:var(--navy);font-family:var(--body);font-size:.8rem;font-weight:700;border-radius:6px;padding:0 .4rem}
+.sqbtn{font-family:var(--display);font-weight:700;font-size:1.2rem;border:2px solid var(--line);background:var(--surface);border-radius:10px;padding:0 .7rem;cursor:pointer}
+.sqbtn:hover{border-color:var(--navy)}
+.typing{color:var(--muted);font-size:.95rem;margin:.45rem 0 0}
+.preview{margin:.4rem 0 0;font-size:1rem;color:var(--muted)}
+.preview .m{font-family:var(--display);font-weight:600;color:var(--ink);font-size:1.2rem}
+.actions{margin-top:.9rem;display:flex;gap:.6rem;flex-wrap:wrap}
+
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:.82em;line-height:1.1;margin:0 .1em}
+.fr>span{padding:0 .15em}
+.fr>span+span{border-top:2px solid currentColor}
+sup{font-size:.68em;line-height:0}
+.m{font-family:var(--display);font-weight:600;white-space:nowrap}
+
+.feedback{margin-top:.9rem;border-radius:10px;padding:.75rem 1rem;display:none}
+.feedback.show{display:block;animation:pop .35s ease-out}
+.feedback.good{background:var(--good-soft);color:var(--good)}
+.feedback.good .head{font-weight:700}
+.feedback.bad{background:var(--bad-soft)}
+.feedback.bad .head{color:var(--bad);font-weight:700}
+.feedback.info{background:var(--field);border:1px solid var(--line)}
+.feedback .note{display:block;margin-top:.4rem;color:var(--ink)}
+.feedback ul{margin:.3rem 0 0 1.1rem;padding:0}
+.feedback li{margin:.3rem 0}
+@keyframes pop{0%{transform:scale(.98);opacity:.4}100%{transform:none;opacity:1}}
+
+.donebox{margin-top:1.2rem;background:var(--maize-soft);border:2px solid var(--maize);border-radius:12px;padding:1rem 1.1rem}
+.donebox h3{margin:0 0 .3rem;font-family:var(--display);font-weight:800;color:var(--navy);font-size:1.3rem}
+.donebox p{margin:0 0 .7rem}
+footer{text-align:center;padding:0 1rem 2rem}
+@media (max-width:480px){.box{width:4.8rem;font-size:1.25rem}.arow{font-size:1.5rem}.eqrow{font-size:1.35rem}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>Parabola Models: <span class="hl">Finding a</span></h1>
+    <div class="stats" aria-live="polite">
+      <span class="chip">Solved: <b id="stSolved">0</b></span>
+      <span class="chip">On your own: <b id="stOwn">0</b></span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="lead">Read the situation, choose where to put your origin, then find <i>a</i> and write the equation of the parabola. Practice as many as you like.</p>
+
+  <section class="card" aria-labelledby="scName">
+    <div class="probhead">
+      <span class="em" id="scEmoji" aria-hidden="true"></span>
+      <h2 id="scName"></h2>
+      <button type="button" class="btn small" id="newBtn">New problem</button>
+    </div>
+    <p class="scen" id="scText"></p>
+
+    <figure class="viz">
+      <svg id="viz" viewBox="0 0 760 400" role="img" aria-label="Diagram of the situation"></svg>
+      <figcaption id="legend"></figcaption>
+    </figure>
+
+    <div class="toolbar">
+      <button type="button" class="btn help" id="helpBtn" aria-expanded="false" aria-controls="helpPanel">I need help</button>
+    </div>
+    <div class="help" id="helpPanel" hidden aria-live="polite">
+      <h3 id="helpTitle">Step-by-step help</h3>
+      <ol id="helpList"></ol>
+      <div class="row">
+        <button type="button" class="btn small" id="helpNext">Next step</button>
+        <button type="button" class="btn quiet" id="helpHide">Hide help</button>
+      </div>
+    </div>
+
+    <div class="stepbox" id="step1">
+      <h3 class="stephead"><span class="badge">Step 1</span>Where do you want your origin?</h3>
+      <div class="choices">
+        <button type="button" class="choice" id="chInt" aria-pressed="false"></button>
+        <button type="button" class="choice" id="chVtx" aria-pressed="false"></button>
+      </div>
+    </div>
+
+    <div class="stepbox" id="step2" hidden>
+      <h3 class="stephead"><span class="badge">Step 2</span><span>Find <i>a</i> as a fraction in simplest form</span></h3>
+      <div class="arow">
+        <span><i>a</i> =</span>
+        <span class="frac">
+          <input type="text" class="box" id="aN" inputmode="text" autocomplete="off" aria-label="Numerator of a">
+          <span class="bar" aria-hidden="true"></span>
+          <input type="text" class="box" id="aD" inputmode="numeric" autocomplete="off" aria-label="Denominator of a">
+        </span>
+      </div>
+      <p class="typing">If <i>a</i> is negative, put the negative sign on the top, like −7 over 36.</p>
+      <div class="actions"><button type="button" class="btn" id="checkA">Check a</button></div>
+      <div class="feedback" id="fbA" role="status"></div>
+    </div>
+
+    <div class="stepbox" id="step3" hidden>
+      <h3 class="stephead"><span class="badge">Step 3</span>Write the equation of your parabola</h3>
+      <div class="eqrow">
+        <span>y =</span>
+        <span class="eqwrap">
+          <input type="text" class="box" id="eq" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Right side of the equation, y equals" aria-describedby="eqTip">
+          <span class="expflag" id="expFlag" hidden>exponent</span>
+          <button type="button" class="sqbtn" id="sqBtn" aria-label="Insert squared">x²</button>
+        </span>
+      </div>
+      <p class="typing" id="eqTip">Type ^ then 2 for a square (or use the x² button). Type a fraction with /, like −7/36(x − 6)^2 + 7.</p>
+      <p class="preview" id="preview"></p>
+      <div class="actions"><button type="button" class="btn" id="checkEq">Check equation</button></div>
+      <div class="feedback" id="fbEq" role="status"></div>
+    </div>
+
+    <div class="donebox" id="doneBox" hidden>
+      <h3>Problem solved!</h3>
+      <p id="doneText"></p>
+      <button type="button" class="btn go" id="newBtn2">New problem</button>
+    </div>
+
+  </section>
+</main>
+
+<footer>
+  <button type="button" class="btn quiet" id="resetStats">Reset my counts</button>
+</footer>
+
+<script>
+(function(){
+"use strict";
+const ID="parabola-a-practice";
+const KEY_STATS=ID+":stats", KEY_P=ID+":problem";
+const $=id=>document.getElementById(id);
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
+const M="−";
+const near=(a,b,t)=>Math.abs(a-b)<=(t||1e-7)*Math.max(1,Math.abs(b));
+const fmt=n=>{const r=Math.round(n*100)/100; return (r<0?M:"")+Math.abs(r);};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const SUP="⁰¹²³⁴⁵⁶⁷⁸⁹";
+const LV=sc=>sc.lvl||"ground level", MT=sc=>sc.meet||"the ground";
+
+/* ---------- Scenarios ----------
+   Every scenario is a parabola through two ground points 2h apart, with vertex height V
+   (V = k for paths that go up, V = −k for dips). World x = 0 is the left ground point. */
+const SC=[
+ {key:"rabbit",emoji:"🐇",flip:true,title:"Jumping jackrabbit",unit:"ft",obj:"fence",
+  gen:()=>({h:ri(3,8),k:ri(2,5)}),
+  text:p=>`A jackrabbit jumps over a <b>${p.k}-foot-high</b> fence. To just clear the fence, the rabbit must start its jump <b>${p.h} feet</b> from the fence. The top of the fence is the highest point of the jump.`,
+  dims:p=>[{t:"h",a:0,b:p.h,row:0},{t:"v",x:p.h,y:p.k}],
+  why:p=>`The rabbit just clears the fence, so the top of the fence is the highest point: ${p.h} ft over and ${p.k} ft up.`,
+  begin:"The rabbit starts its jump"},
+ {key:"dog",emoji:"🐕",flip:true,title:"Dog over the garden fence",unit:"ft",obj:"fence",
+  gen:()=>({h:ri(4,8),k:ri(2,4)}),
+  text:p=>`A dog jumps over a garden fence in a path that models a parabola. The fence is <b>${p.k} feet tall</b> and is <b>${p.h} feet</b> from the point where the dog leaves the ground. The dog just clears the fence at the highest point of its jump.`,
+  dims:p=>[{t:"h",a:0,b:p.h,row:0},{t:"v",x:p.h,y:p.k}],
+  why:p=>`The dog just clears the fence at its highest point: ${p.h} ft over and ${p.k} ft up.`,
+  begin:"The dog leaves the ground"},
+ {key:"deer",emoji:"🦌",flip:true,title:"Deer over a stream",unit:"ft",obj:"stream",
+  gen:()=>({h:ri(4,8),k:ri(3,6)}),
+  text:p=>`A deer leaps over a narrow stream, and its path can be modeled by a parabola. The maximum height of the jump is <b>${p.k} feet</b> and is reached <b>${p.h} feet</b> from where the deer takes off. At the far bank, <b>${2*p.h} feet</b> from the takeoff spot, the deer lands at the same height it started.`,
+  dims:p=>[{t:"h",a:0,b:p.h,row:0},{t:"h",a:0,b:2*p.h,row:1},{t:"v",x:p.h,y:p.k}],
+  why:p=>`The maximum height, ${p.k} ft, is reached ${p.h} ft from the takeoff.`,
+  begin:"The deer takes off"},
+ {key:"snow",emoji:"🏂",flip:false,title:"Snowboard jump",unit:"ft",obj:"flag",
+  gen:()=>({h:ri(4,9),k:ri(5,9)}),
+  text:p=>`A snowboarder hits a jump and travels in a path that models a parabola, landing at the same level as the base of the jump. A caution flag pole <b>${p.k} feet tall</b> is <b>${p.h} feet</b> from the base of the jump, and the snowboarder just clears it at the top of the jump (maximum height ${p.k} feet).`,
+  dims:p=>[{t:"h",a:0,b:p.h,row:0},{t:"v",x:p.h,y:p.k}],
+  why:p=>`The snowboarder just clears the ${p.k}-ft flag pole at the top of the jump, ${p.h} ft from the base.`,
+  begin:"The snowboarder leaves the base of the jump"},
+ {key:"dolphin",emoji:"🐬",flip:true,title:"Leaping dolphin",unit:"ft",obj:"water",
+  gen:()=>({h:ri(3,8),k:ri(4,9)}),
+  text:p=>`A dolphin leaps in an arc that can be modeled by a parabola. The dolphin comes out of the water and travels <b>${2*p.h} feet</b> horizontally while reaching a maximum height of <b>${p.k} feet</b> above the water midway through the jump.`,
+  dims:p=>[{t:"h",a:0,b:2*p.h,row:0},{t:"v",x:p.h,y:p.k}],
+  why:p=>`The highest point, ${p.k} ft, is midway through the ${2*p.h}-ft jump: ${p.h} ft across.`,
+  begin:"The dolphin leaves the water"},
+ {key:"soccer",emoji:"⚽",flip:false,small:true,title:"Ashley’s kick",unit:"ft",obj:"field",
+  gen:()=>({h:5*ri(6,16),k:10*ri(2,10)}),
+  text:p=>`When Ashley kicked a soccer ball, it traveled a horizontal distance of <b>${2*p.h} feet</b> and reached a height of <b>${p.k} feet</b> at its highest point.`,
+  dims:p=>[{t:"h",a:0,b:2*p.h,row:0},{t:"v",x:p.h,y:p.k}],
+  why:p=>`The highest point, ${p.k} ft, is halfway across the ${2*p.h}-ft kick: ${p.h} ft out.`,
+  begin:"The ball is kicked"},
+ {key:"udip",emoji:"🛹",flip:false,up:true,title:"The U-Dip",unit:"ft",obj:"dip",
+  gen:()=>({h:ri(10,25),k:ri(8,20)}),
+  text:p=>`At the skateboard park, the hot new attraction is the <i>U-Dip</i>, a cement structure built into the ground. Its cross-section is a parabola that dips <b>${p.k} feet</b> below the ground. The width at ground level, its widest part, is <b>${2*p.h} feet</b> across.`,
+  dims:p=>[{t:"h",a:0,b:2*p.h,row:0},{t:"v",x:p.h,y:-p.k}],
+  why:p=>`The deepest point is in the middle of the ${2*p.h}-ft width, ${p.h} ft from each edge, and ${p.k} ft below the ground.`,
+  begin:"The left edge of the U-Dip is"},
+ {key:"ditch",emoji:"🌧️",flip:false,up:true,title:"Drainage channel",unit:"ft",obj:"dip",
+  gen:()=>({h:ri(3,8),k:ri(2,6)}),
+  text:p=>`After a storm, rainwater flows through a concrete drainage channel. The cross-section of the channel is a parabola that is <b>${p.k} feet deep</b> at its center and <b>${2*p.h} feet wide</b> across the top, at ground level.`,
+  dims:p=>[{t:"h",a:0,b:2*p.h,row:0},{t:"v",x:p.h,y:-p.k}],
+  why:p=>`The deepest point is at the center of the ${2*p.h}-ft width, ${p.h} ft from each edge, and ${p.k} ft below the ground.`,
+  begin:"The left edge of the channel is"},
+ {key:"dish",emoji:"📡",flip:false,up:true,title:"Satellite dish",unit:"in",obj:"dip",lvl:"rim level",meet:"the rim",
+  gen:()=>({h:ri(9,18),k:ri(2,6)}),
+  text:p=>`The cross-section of a satellite dish is a parabola. The dish is <b>${2*p.h} inches</b> across its rim and <b>${p.k} inches</b> deep at its center. Use the rim as the level for y = 0.`,
+  dims:p=>[{t:"h",a:0,b:2*p.h,row:0},{t:"v",x:p.h,y:-p.k}],
+  why:p=>`The deepest point is at the center of the ${2*p.h}-in rim, ${p.h} in from each edge, and ${p.k} in below the rim.`,
+  begin:"The left edge of the rim is"},
+ {key:"fountain",emoji:"⛲",flip:false,title:"Fountain stream",unit:"ft",obj:"pool",
+  gen:()=>({h:ri(2,6),k:ri(3,9)}),
+  text:p=>`A stream of water shoots from a fountain nozzle at ground level and lands in a pool at the same level, <b>${2*p.h} feet</b> away. The water reaches a maximum height of <b>${p.k} feet</b>.`,
+  dims:p=>[{t:"h",a:0,b:2*p.h,row:0},{t:"v",x:p.h,y:p.k}],
+  why:p=>`The highest point, ${p.k} ft, is halfway between the nozzle and where the water lands: ${p.h} ft out.`,
+  begin:"The water leaves the nozzle"},
+ {key:"arch",emoji:"🌉",flip:false,title:"Concrete arch",unit:"ft",obj:"arch",
+  gen:()=>({h:ri(10,30),k:ri(8,25)}),
+  text:p=>`A concrete arch over a walking path is shaped like a parabola. The arch is <b>${2*p.h} feet</b> wide at the ground and <b>${p.k} feet</b> tall at its center.`,
+  dims:p=>[{t:"h",a:0,b:2*p.h,row:0},{t:"v",x:p.h,y:p.k}],
+  why:p=>`The top of the arch is at its center, ${p.h} ft from each foot, and ${p.k} ft high.`,
+  begin:"The left foot of the arch is"},
+ {key:"frog",emoji:"🐸",flip:false,title:"Lily pad hop",unit:"in",obj:"pond",
+  gen:()=>({h:ri(6,15),k:ri(4,12)}),
+  text:p=>`A frog hops from one lily pad to another lily pad <b>${2*p.h} inches</b> away, in a path that models a parabola. The highest point of the hop is <b>${p.k} inches</b> above the lily pads.`,
+  dims:p=>[{t:"h",a:0,b:2*p.h,row:0},{t:"v",x:p.h,y:p.k}],
+  why:p=>`The highest point, ${p.k} in, is halfway between the lily pads: ${p.h} in across.`,
+  begin:"The frog leaves the first lily pad"}
+];
+
+/* ---------- State ---------- */
+let stats={solved:0,own:0};
+try{const s=JSON.parse(localStorage.getItem(KEY_STATS)); if(s&&typeof s.solved==="number") stats=s;}catch(e){}
+let P=null;
+try{P=JSON.parse(localStorage.getItem(KEY_P));}catch(e){P=null}
+if(!P||!SC[P.sc]||!P.h||!P.k) P=null;
+function save(){try{localStorage.setItem(KEY_P,JSON.stringify(P));localStorage.setItem(KEY_STATS,JSON.stringify(stats));}catch(e){}}
+
+function newProblem(){
+  let i; do{ i=ri(0,SC.length-1); }while(P && i===P.sc);
+  const sc=SC[i]; let g;
+  do{ g=sc.gen(); }while(g.k%(g.h*g.h)===0);   // a is never a whole number
+  P={sc:i,h:g.h,k:g.k,model:null,aIn:["",""],eqIn:"",aDone:false,eqDone:false,
+     helpUsed:false,helpStep:-1,counted:false,tryA:null,tryEq:null};
+  fb={}; save(); render(); window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* Derived values. Model coordinates = world coordinates shifted so the origin is where the student put it. */
+function D(){
+  const sc=SC[P.sc], h=P.h, V=sc.up?-P.k:P.k;
+  let an=-V, ad=h*h; const g=gcd(an,ad); an/=g; ad/=g;
+  const a=an/ad, off=P.model==="vtx"?h:0, hx=h-off;
+  return {sc,h,V,an,ad,a,off,hx,up:!!sc.up,u:sc.unit,
+          f:x=>a*(x-hx)*(x-hx)+V,
+          fOther:x=>{const o=P.model==="vtx"?h:0; return a*(x-o)*(x-o)+V;}};
+}
+
+/* ---------- Math formatting ---------- */
+function frac(n,d){
+  if(d===1) return (n<0?M:"")+Math.abs(n);
+  return `${n<0?M:""}<span class="fr"><span>${Math.abs(n)}</span><span>${d}</span></span>`;
+}
+const sq=b=>`${b}<sup>2</sup>`;
+const binom=hx=>hx===0?"x":`(x ${hx>0?M:"+"} ${Math.abs(hx)})`;
+const cterm=V=>V===0?"":` ${V>0?"+":M} ${Math.abs(V)}`;
+const coef=a=>`<i>a</i>`;
+function eqHTML(d){ return `<span class="m">y = ${frac(d.an,d.ad)}${sq(binom(d.hx))}${cterm(d.V)}</span>`; }
+function toFrac(x){
+  for(let d=1;d<=5000;d++){ const n=Math.round(x*d); if(Math.abs(n/d-x)<1e-9){ const g=gcd(n,d); return frac(n/g,d/g);} }
+  return fmt(x);
+}
+
+/* ---------- Reading a typed equation ---------- */
+function parseExpr(raw){
+  let s=String(raw).replace(/[−–—]/g,"-").replace(/[×·]/g,"*").replace(/÷/g,"/").replace(/X/g,"x").replace(/\s+/g,"");
+  s=s.replace(/^y=/i,"");
+  s=s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,m=>"^"+[...m].map(c=>SUP.indexOf(c)).join(""));
+  if(!s) return {empty:true};
+  if(/a/i.test(s)) return {msg:"Replace the letter <i>a</i> with your value of <i>a</i>."};
+  if(/[hk]/i.test(s)) return {msg:"Replace <i>h</i> and <i>k</i> with numbers from your model."};
+  if(s.includes("=")) return {msg:"Type only the right side of the equation; the “y =” is already there."};
+  const toks=[]; const re=/\d+(?:\.\d+)?|\.\d+|[x()+\-*/^]/y; let pos=0;
+  while(pos<s.length){ re.lastIndex=pos; const m=re.exec(s); if(!m) return {msg:`I can’t read “${esc(s[pos])}”. Use numbers, x, +, −, /, ^, and parentheses.`}; toks.push(m[0]); pos=re.lastIndex; }
+  let i=0; const peek=()=>toks[i], next=()=>toks[i++];
+  const isNum=t=>t!==undefined&&/^[\d.]/.test(t);
+  function expr(){ let v=term(); while(peek()==="+"||peek()==="-"){ const op=next(), r=term(), l=v; v=op==="+"?x=>l(x)+r(x):x=>l(x)-r(x);} return v; }
+  function term(){
+    let v=unary();
+    for(;;){
+      const t=peek();
+      if(t==="*"||t==="/"){ next(); const r=unary(), l=v; v=t==="*"?x=>l(x)*r(x):x=>l(x)/r(x); }
+      else if(isNum(t)||t==="x"||t==="("){ const r=power(), l=v; v=x=>l(x)*r(x); }
+      else break;
+    }
+    return v;
+  }
+  function unary(){ if(peek()==="-"){next(); const f=unary(); return x=>-f(x);} if(peek()==="+"){next(); return unary();} return power(); }
+  function power(){ const b=primary(); if(peek()==="^"){ next(); const e=unary(); return x=>Math.pow(b(x),e(x)); } return b; }
+  function primary(){
+    const t=next();
+    if(t===undefined) throw new Error("Your equation ends too soon.");
+    if(isNum(t)){ const n=parseFloat(t); return ()=>n; }
+    if(t==="x") return x=>x;
+    if(t==="("){ const v=expr(); if(next()!==")") throw new Error("Check your parentheses: one is missing a partner."); return v; }
+    throw new Error(`Something is missing before “${t==="-"?M:esc(t)}”.`);
+  }
+  try{ const f=expr(); if(i<toks.length) throw new Error(toks[i]===")"?"Check your parentheses: there is an extra “)”.":"Check the end of your equation."); return {f,s}; }
+  catch(e){ return {msg:e.message}; }
+}
+const TESTX=[-7.3,-3,-1,0,0.5,1,2,4.4,9,13.7];
+const sameFn=(g,f)=>TESTX.every(x=>{const a=g(x),b=f(x); return isFinite(a)&&near(a,b,1e-7);});
+
+/* ---------- Drawing ---------- */
+const VW=760, VH=400;
+function niceStep(range,target){ const raw=range/target, mag=Math.pow(10,Math.floor(Math.log10(raw))); for(const m of [1,2,5,10]) if(m*mag>=raw) return m*mag; return 10*mag; }
+
+function draw(){
+  const d=D(), sc=d.sc, h=P.h, k=P.k, w=2*h, up=d.up, V=d.V, u=d.u;
+  const xl=60, xr=VW-22, top=18, bot=VH-12;
+  const x0=-0.13*w, x1=1.13*w;
+  const y0=up?-1.28*k:-0.5*k, y1=up?0.5*k:1.22*k;
+  const X=x=>xl+(x-x0)/(x1-x0)*(xr-xl), Y=y=>top+(y1-y)/(y1-y0)*(bot-top);
+  const gY=Y(0), world=x=>d.a*(x-h)*(x-h)+V;
+  const pathOf=(fn,a,b,n)=>{ let s="",pen=false; const lim=10*(y1-y0); for(let i=0;i<=n;i++){ const x=a+(b-a)*i/n, y=fn(x); if(!isFinite(y)||y>y1+lim||y<y0-lim){pen=false;continue;} s+=(pen?"L":"M")+X(x).toFixed(1)+","+Y(y).toFixed(1); pen=true; } return s; };
+  let s=`<defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#1A1F2B"/></marker>
+    <marker id="ax" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#00274C"/></marker>
+    <clipPath id="clip"><rect x="0" y="0" width="${VW}" height="${VH}"/></clipPath>
+  </defs>`;
+  s+=`<rect width="${VW}" height="${VH}" fill="#F7FAFE"/>`;
+  // ground, water, dip
+  if(sc.key==="dish"){
+    s+=`<line x1="0" y1="${gY}" x2="${VW}" y2="${gY}" stroke="#8A94A6" stroke-width="1.5" stroke-dasharray="6 6"/>`;
+    s+=`<text x="6" y="${gY-8}" font-size="13" fill="#4A5870" font-family="Atkinson Hyperlegible, system-ui, sans-serif">rim level</text>`;
+    const vb=Y(V);
+    s+=`<rect x="${X(h)-7}" y="${vb+4}" width="14" height="${VH-vb}" fill="#6B7487"/><rect x="${X(h)-46}" y="${VH-16}" width="92" height="16" rx="3" fill="#4A5160"/>`;
+  } else if(up){
+    let gp=`M-5,${gY}L${X(0)},${gY}`; for(let i=0;i<=60;i++){const x=w*i/60; gp+=`L${X(x).toFixed(1)},${Y(world(x)).toFixed(1)}`;}
+    gp+=`L${VW+5},${gY}L${VW+5},${VH+5}L-5,${VH+5}Z`;
+    s+=`<path d="${gp}" fill="#E7E1D2"/>`;
+    s+=`<line x1="-5" y1="${gY}" x2="${X(0)}" y2="${gY}" stroke="#7A6A4A" stroke-width="3"/><line x1="${X(w)}" y1="${gY}" x2="${VW+5}" y2="${gY}" stroke="#7A6A4A" stroke-width="3"/>`;
+  } else if(sc.obj==="water"||sc.obj==="pond"){
+    s+=`<rect x="0" y="${gY}" width="${VW}" height="${VH-gY}" fill="#CFE4F7"/>`;
+    let wv=`M0,${gY+10}`; for(let x=0;x<=VW;x+=20) wv+=`q10,-6 20,0`; s+=`<path d="${wv}" fill="none" stroke="#8DBCE6" stroke-width="2"/>`;
+    s+=`<line x1="0" y1="${gY}" x2="${VW}" y2="${gY}" stroke="#4F8FC9" stroke-width="2.5"/>`;
+    if(sc.obj==="pond"){ [0,w].forEach(x=>{ s+=`<ellipse cx="${X(x)}" cy="${gY+3}" rx="30" ry="8" fill="#3F9A55"/><path d="M${X(x)},${gY+3}L${X(x)+24},${gY-1}L${X(x)+22},${gY+7}Z" fill="#CFE4F7"/>`; }); }
+  } else {
+    s+=`<rect x="0" y="${gY}" width="${VW}" height="${VH-gY}" fill="${sc.obj==="field"||sc.obj==="snowfield"?"#DDEFD8":"#E9E3D3"}"/>`;
+    if(sc.obj==="stream") s+=`<rect x="${X(.25*w)}" y="${gY}" width="${X(.75*w)-X(.25*w)}" height="16" rx="5" fill="#8DC0EC"/>`;
+    if(sc.obj==="pool") s+=`<rect x="${X(.85*w)}" y="${gY}" width="${X(1.12*w)-X(.85*w)}" height="16" rx="4" fill="#8DC0EC" stroke="#5E8FB8"/>`;
+    if(sc.key==="snow") s+=`<rect x="0" y="${gY}" width="${VW}" height="${VH-gY}" fill="#EEF4FA"/><path d="M${X(0)-46},${gY}L${X(0)},${gY-16}L${X(0)},${gY}Z" fill="#D5E2EF" stroke="#9FB4CA"/>`;
+    s+=`<line x1="0" y1="${gY}" x2="${VW}" y2="${gY}" stroke="#7A6A4A" stroke-width="2.5"/>`;
+  }
+  // grid and axes
+  if(P.model){
+    const off=d.off, xs=niceStep(x1-x0,9), ys=niceStep(y1-y0,7);
+    let g="", lab="";
+    for(let t=Math.ceil((x0-off)/xs)*xs; t<=x1-off+1e-9; t+=xs){
+      const px=X(t+off); if(px<xl-1||px>xr+1) continue;
+      g+=`<line x1="${px}" y1="${top}" x2="${px}" y2="${bot}"/>`;
+      if(Math.abs(t)>1e-9 && px>xl+30 && px<xr-45 && !(up && px<X(0)-12)) lab+=`<text x="${px}" y="${up?gY-8:gY+18}" text-anchor="middle">${fmt(t)}</text>`;
+    }
+    for(let t=Math.ceil(y0/ys)*ys; t<=y1+1e-9; t+=ys){
+      const py=Y(t); g+=`<line x1="${xl}" y1="${py}" x2="${xr}" y2="${py}"/>`;
+      if(Math.abs(t)>1e-9 && (up?t<0:t>0)) lab+=`<text x="${X(off)-7}" y="${py+4}" text-anchor="end">${fmt(t)}</text>`;
+    }
+    s+=`<g stroke="#9DB0C9" stroke-width="1" opacity=".55">${g}</g>`;
+    s+=`<line x1="${xl-10}" y1="${gY}" x2="${xr+14}" y2="${gY}" stroke="#00274C" stroke-width="2" marker-start="url(#ax)" marker-end="url(#ax)"/>`;
+    s+=`<line x1="${X(off)}" y1="${bot+6}" x2="${X(off)}" y2="${top-8}" stroke="#00274C" stroke-width="2" marker-start="url(#ax)" marker-end="url(#ax)"/>`;
+    s+=`<g font-size="13" fill="#1A1F2B" font-family="Atkinson Hyperlegible, system-ui, sans-serif" paint-order="stroke" stroke="#F7FAFE" stroke-width="4">${lab}
+      <text x="${xr+6}" y="${gY-10}" text-anchor="end" font-weight="700" font-style="italic">x (${u})</text>
+      <text x="${X(off)+8}" y="${top+12}" font-weight="700" font-style="italic">y (${u})</text></g>`;
+  }
+  // objects
+  if(sc.obj==="fence"){ const fx=X(h), fy=Y(k); s+=`<rect x="${fx-5}" y="${fy}" width="10" height="${gY-fy}" fill="#9C6B3C" stroke="#6E4A28"/><rect x="${fx-16}" y="${fy+(gY-fy)*.25}" width="32" height="6" fill="#B9884F"/><rect x="${fx-16}" y="${fy+(gY-fy)*.65}" width="32" height="6" fill="#B9884F"/>`; }
+  if(sc.obj==="flag"){ const fx=X(h), fy=Y(k); s+=`<line x1="${fx}" y1="${gY}" x2="${fx}" y2="${fy}" stroke="#5A4632" stroke-width="4"/><path d="M${fx},${fy+2}L${fx-30},${fy+11}L${fx},${fy+20}Z" fill="#D9442B"/>`; }
+  // the path itself
+  const pd=pathOf(world,0,w,90);
+  if(sc.obj==="arch"){ s+=`<path d="${pd}" fill="none" stroke="#8A94A6" stroke-width="14"/><path d="${pd}" fill="none" stroke="#B7BFCC" stroke-width="5"/>`; }
+  else if(up){
+    if(sc.key==="ditch"){ const wl=V+0.3*k, dx=h*Math.sqrt(0.3); let wp=`M${X(h-dx)},${Y(wl)}`; for(let i=0;i<=40;i++){const x=h-dx+2*dx*i/40; wp+=`L${X(x).toFixed(1)},${Y(world(x)).toFixed(1)}`;} s+=`<path d="${wp}Z" fill="#8DC0EC" opacity=".85"/><line x1="${X(h-dx)}" y1="${Y(wl)}" x2="${X(h+dx)}" y2="${Y(wl)}" stroke="#4F8FC9" stroke-width="2"/>`; }
+    s+=sc.key==="dish"?`<path d="${pd}" fill="none" stroke="#C9CFDA" stroke-width="12" stroke-linecap="round"/><path d="${pd}" fill="none" stroke="#6B7487" stroke-width="3"/>`:`<path d="${pd}" fill="none" stroke="#8A94A6" stroke-width="8"/>`; }
+  else { s+=`<path d="${pd}" fill="none" stroke="#00274C" stroke-width="3" stroke-dasharray="9 7" stroke-linecap="round"/>`; }
+  // dimensions
+  const dimTxt=`font-size="15" font-weight="700" fill="#1A1F2B" font-family="Atkinson Hyperlegible, system-ui, sans-serif" paint-order="stroke" stroke="#F7FAFE" stroke-width="5" stroke-linejoin="round"`;
+  sc.dims(P).forEach(m=>{
+    if(m.t==="h"){
+      const yy=up?gY-24-m.row*26:gY+(P.model?40:30)+m.row*26, a=X(m.a), b=X(m.b);
+      s+=`<line x1="${a}" y1="${yy-7}" x2="${a}" y2="${yy+7}" stroke="#1A1F2B"/><line x1="${b}" y1="${yy-7}" x2="${b}" y2="${yy+7}" stroke="#1A1F2B"/>`;
+      s+=`<line x1="${a+1}" y1="${yy}" x2="${b-1}" y2="${yy}" stroke="#1A1F2B" stroke-width="1.6" marker-start="url(#ar)" marker-end="url(#ar)"/>`;
+      s+=`<text x="${(a+b)/2}" y="${yy+5}" text-anchor="middle" ${dimTxt}>${m.b-m.a} ${u}</text>`;
+    } else {
+      const xx=X(m.x), ya=Y(0), yb=Y(m.y);
+      s+=`<line x1="${xx}" y1="${ya}" x2="${xx}" y2="${yb}" stroke="#1A1F2B" stroke-width="1.6" marker-start="url(#ar)" marker-end="url(#ar)"/>`;
+      s+=`<line x1="${xx-7}" y1="${yb}" x2="${xx+7}" y2="${yb}" stroke="#1A1F2B"/>`;
+      s+=`<text x="${xx+12}" y="${(ya+yb)/2+5}" ${dimTxt}>${Math.abs(m.y)} ${u}</text>`;
+    }
+  });
+  // emoji
+  const emo=(x,y,size,op,flip,ch)=>flip
+    ? `<text transform="translate(${x},${y}) scale(-1,1)" text-anchor="middle" font-size="${size}" opacity="${op}">${ch||sc.emoji}</text>`
+    : `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" opacity="${op}">${ch||sc.emoji}</text>`;
+  if(sc.key==="ditch") s+=emo(X(0.72*w),top+34,40,1,false)+emo(X(0.28*w),top+46,30,.75,false);
+  else if(sc.key==="dish"){}
+  else if(sc.obj==="dip") s+=emo(X(-0.07*w),gY-4,30,1,false);
+  else if(sc.obj==="arch") s+=emo(X(h)-30,gY-3,30,1,false,"🚶");
+  else if(sc.obj==="pool") s+=emo(X(0)-6,gY-2,32,1,false);
+  else {
+    const sz=sc.small?22:32;
+    s+=emo(X(0),gY-3,sz,1,sc.flip)+emo(X(h),Y(k)-6,sz*.85,.45,sc.flip)+emo(X(w),gY-3,sz*.85,.35,sc.flip);
+  }
+  // student attempts
+  let att="";
+  if(P.eqDone){ att+=`<path d="${pathOf(world,x0,x1,160)}" fill="none" stroke="#FFCB05" stroke-width="6" opacity=".9"/><path d="${pathOf(world,x0,x1,160)}" fill="none" stroke="#00274C" stroke-width="2"/>`; }
+  else {
+    if(P.tryA!=null){ const ta=P.tryA; att+=`<path d="${pathOf(x=>ta*(x-h)*(x-h)+V,x0,x1,160)}" fill="none" stroke="#C2361F" stroke-width="3" stroke-dasharray="3 6" stroke-linecap="round"/>`; }
+    if(P.tryEq){ const r=parseExpr(P.tryEq); if(r.f){ const off=d.off; att+=`<path d="${pathOf(x=>r.f(x-off),x0,x1,200)}" fill="none" stroke="#7B3FB5" stroke-width="3" stroke-dasharray="12 5 2 5" stroke-linecap="round"/>`; } }
+  }
+  s+=`<g clip-path="url(#clip)">${att}</g>`;
+  // origin
+  if(P.model){ const ox=X(d.off); s+=`<circle cx="${ox}" cy="${gY}" r="8" fill="#FFCB05" stroke="#00274C" stroke-width="3"/>`;
+    if(!(P.helpStep>=0 && helpPoints().some(([a,b])=>a===0&&b===0))) s+=`<text x="${ox-10}" y="${gY+22}" text-anchor="end" ${dimTxt} fill="#00274C">origin</text>`; }
+  // help points
+  if(P.model && P.helpStep>=0){
+    const pts=helpPoints();
+    pts.forEach(([mx,my])=>{
+      const px=X(mx+d.off), py=Y(my), below=my<0||(d.up&&my===0);
+      s+=`<circle cx="${px}" cy="${py}" r="7" fill="#fff" stroke="#00274C" stroke-width="3"/>`;
+      s+=`<text x="${px}" y="${below?py+26:py-14}" text-anchor="middle" ${dimTxt} font-size="17" fill="#00274C">${mx===0&&my===0?"origin ":""}(${fmt(mx)}, ${fmt(my)})</text>`;
+    });
+  }
+  const svg=$("viz"); svg.innerHTML=s;
+  svg.setAttribute("aria-label",`Diagram: ${sc.title}. ${P.model?(P.model==="int"?"Origin at the left ground point.":`Origin at ${LV(sc)} directly ${up?"above":"below"} the vertex.`):"No origin chosen yet."}`);
+  // legend
+  const key=(sw,txt)=>`<span class="key"><svg viewBox="0 0 34 12" aria-hidden="true">${sw}</svg>${txt}</span>`;
+  let lg="";
+  if(sc.obj==="arch"||up) lg+=key(`<line x1="2" y1="6" x2="32" y2="6" stroke="#8A94A6" stroke-width="6"/>`,"Parabola");
+  else lg+=key(`<line x1="2" y1="6" x2="32" y2="6" stroke="#00274C" stroke-width="3" stroke-dasharray="7 5"/>`,"Path");
+  if(P.model) lg+=key(`<circle cx="17" cy="6" r="5" fill="#FFCB05" stroke="#00274C" stroke-width="2"/>`,"Your origin");
+  if(!P.eqDone&&P.tryA!=null) lg+=key(`<line x1="2" y1="6" x2="32" y2="6" stroke="#C2361F" stroke-width="3" stroke-dasharray="2 5" stroke-linecap="round"/>`,"Parabola with your <i>a</i>");
+  if(!P.eqDone&&P.tryEq) lg+=key(`<line x1="2" y1="6" x2="32" y2="6" stroke="#7B3FB5" stroke-width="3" stroke-dasharray="9 4 2 4"/>`,"Your equation");
+  if(P.eqDone) lg+=key(`<line x1="2" y1="6" x2="32" y2="6" stroke="#FFCB05" stroke-width="6"/><line x1="2" y1="6" x2="32" y2="6" stroke="#00274C" stroke-width="2"/>`,"Your equation matches!");
+  if(!P.model) lg+=`<span>Pick where your origin goes in Step 1 to see the axes.</span>`;
+  $("legend").innerHTML=lg;
+}
+
+function miniIcon(up,mode){
+  const gy=up?18:46, pts=[];
+  for(let i=0;i<=30;i++){ const t=i/30, x=14+t*76, y=up?gy+32*(1-Math.pow(2*t-1,2)):gy-32*(1-Math.pow(2*t-1,2)); pts.push(`${x.toFixed(1)},${y.toFixed(1)}`); }
+  const ox=mode==="int"?14:52;
+  return `<svg viewBox="0 0 104 60" aria-hidden="true"><rect width="104" height="60" rx="6" fill="#fff"/>
+    <line x1="2" y1="${gy}" x2="102" y2="${gy}" stroke="#00274C" stroke-width="1.6"/>
+    <line x1="${ox}" y1="58" x2="${ox}" y2="2" stroke="#00274C" stroke-width="1.6"/>
+    <polyline points="${pts.join(" ")}" fill="none" stroke="#00274C" stroke-width="2.5" stroke-dasharray="5 4"/>
+    <circle cx="${ox}" cy="${gy}" r="5" fill="#FFCB05" stroke="#00274C" stroke-width="2"/></svg>`;
+}
+
+/* ---------- Help ---------- */
+function helpSteps(){
+  const d=D(), sc=d.sc, h=P.h, V=d.V, u=d.u, up=d.up, k=P.k;
+  if(!P.model) return [{t:"Choose where to put the origin",h:`Either choice is correct, and both give the <b>same value of <i>a</i></b>.
+    <br>• <b>${up?"At an edge":"At the start"}:</b> the origin is an x-intercept, so you know the point (0, 0) is on the parabola.
+    <br>• <b>${up?"Above":"Below"} the vertex:</b> the vertex is on the y-axis, so the equation is simpler: y = <i>a</i>x<sup>2</sup> + <i>k</i>.
+    <br>Pick one in Step 1, then click <b>I need help</b> again for the steps.`}];
+  const vx=d.hx, int=P.model==="int", px=int?0:h, sgnV=V>0?"+":M;
+  const out=[];
+  out.push({t:"Mark the points you know",
+    h: int ? `${sc.begin} at the origin, <b>(0, 0)</b>. ${sc.why(P)} So the vertex is <b>(${h}, ${fmt(V)})</b>. A parabola is symmetric, so it meets ${MT(sc)} again ${h} ${u} past the vertex, at <b>(${2*h}, 0)</b>.`
+           : `Your origin is at ${LV(sc)} directly ${up?"above":"below"} the vertex. ${sc.why(P)} So the vertex is <b>(0, ${fmt(V)})</b>. A parabola is symmetric, so it meets ${MT(sc)} ${h} ${u} to each side, at <b>(${M}${h}, 0)</b> and <b>(${h}, 0)</b>.`,
+    pts:int?[[0,0],[h,V],[2*h,0]]:[[-h,0],[0,V],[h,0]]});
+  out.push({t:"Start with vertex form",
+    h:`<span class="mline">y = <i>a</i>(x − <i>h</i>)<sup>2</sup> + <i>k</i></span>Put in the vertex (<i>h</i>, <i>k</i>) = (${vx}, ${fmt(V)}):
+       <span class="mline">y = <i>a</i>${sq(binom(vx))}${cterm(V)}</span>${vx===0?"(x − 0)<sup>2</sup> is just x<sup>2</sup>.":""}`});
+  out.push({t:"Substitute a point on the parabola",
+    h:`The parabola goes through <b>(${px}, 0)</b>, so put in x = ${px} and y = 0:
+       <span class="mline">0 = <i>a</i>${int?`(0 ${M} ${h})`:`(${h})`}<sup>2</sup>${cterm(V)}</span>`});
+  out.push({t:"Simplify",
+    h:`${int?`<span class="mline">0 = <i>a</i>(${M}${h})<sup>2</sup>${cterm(V)}</span>`:""}
+       <span class="mline">0 = ${h*h}<i>a</i>${cterm(V)}</span>
+       ${V>0?`Subtract ${V} from both sides:`:`Add ${-V} to both sides:`}
+       <span class="mline">${fmt(-V)} = ${h*h}<i>a</i></span>`});
+  const red=gcd(V,h*h)!==1;
+  out.push({t:"Solve for a",
+    h:`Divide both sides by ${h*h}:<span class="mline"><i>a</i> = ${frac(-V,h*h)}</span>
+       ${red?`Simplify the fraction (divide the top and bottom by ${gcd(V,h*h)}):<span class="mline"><i>a</i> = ${frac(d.an,d.ad)}</span>`:"This fraction is already in simplest form."}
+       Check: the parabola opens ${up?"up, so <i>a</i> should be positive":"down, so <i>a</i> should be negative"}. ✓`});
+  out.push({t:"Write the equation",
+    h:`Put <i>a</i> into your equation from step 2:<span class="mline">${eqHTML(d)}</span>`});
+  return out;
+}
+function helpPoints(){ const st=helpSteps(); let pts=[]; for(let i=0;i<=P.helpStep&&i<st.length;i++) if(st[i].pts) pts=pts.concat(st[i].pts); return pts; }
+function renderHelp(){
+  const open=P.helpStep>=0, st=helpSteps();
+  $("helpPanel").hidden=!open; $("helpBtn").setAttribute("aria-expanded",String(open));
+  $("helpBtn").textContent=open?"Hide help":"I need help";
+  if(!open) return;
+  $("helpList").innerHTML=st.slice(0,P.helpStep+1).map(x=>`<li><b class="t">${x.t}</b>${x.h}</li>`).join("");
+  $("helpNext").hidden=P.helpStep>=st.length-1;
+}
+
+/* ---------- Feedback ---------- */
+let fb={};
+function setFb(id,f){
+  fb[id]=f; const el=$(id);
+  if(!f){el.className="feedback";el.innerHTML="";return;}
+  el.className="feedback show "+f.kind; el.innerHTML=f.html;
+}
+const bad=(head,items)=>({kind:"bad",html:`<span class="head">${head}</span>${items&&items.length?`<ul>${items.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}`});
+
+function checkA(){
+  if(P.aDone) return;
+  const d=D(); let n=$("aN").value.trim().replace(/[−–—]/g,"-").replace(/\s+/g,""), q=$("aD").value.trim().replace(/[−–—]/g,"-").replace(/\s+/g,"");
+  if(n.includes("/")&&!q){ [n,q]=n.split("/"); }
+  if(!n||!q) return setFb("fbA",{kind:"info",html:"Type the top of the fraction in the upper box and the bottom in the lower box."});
+  if(!/^-?\d+$/.test(n)||!/^-?\d+$/.test(q)||+q===0) return setFb("fbA",{kind:"info",html:"Use whole numbers on the top and bottom, and the bottom can’t be 0. Put a negative sign on the top."});
+  let nn=+n, qq=+q; if(qq<0){nn=-nn;qq=-qq;}
+  const val=nn/qq, h=P.h, k=P.k;
+  if(nn*d.ad===d.an*qq){
+    if(gcd(nn,qq)!==1){ P.tryA=null; save(); draw(); return setFb("fbA",bad("Not yet: simplify.",[`${frac(nn,qq)} is equal to <i>a</i>, but it isn’t in simplest form. Divide the top and bottom by ${gcd(nn,qq)}.`])); }
+    P.aDone=true; P.tryA=null; save(); render();
+    return;
+  }
+  const tips=[];
+  if(near(val,-d.a)) tips.push(`Check the sign. The parabola opens ${d.up?"up, so <i>a</i> is positive":"down, so <i>a</i> is negative"}.`);
+  else {
+    const av=Math.abs(val);
+    if(near(av,k/h)) tips.push("It looks like the horizontal distance wasn’t squared. In vertex form, (x − <i>h</i>) is squared.");
+    else if(near(av,k/(4*h*h))) tips.push(`Check the horizontal distance you used. Use the distance from the vertex to where the parabola meets ${MT(d.sc)}: half of the full width.`);
+    else if(near(av,h*h/k)) tips.push("Your fraction looks upside down. When you get to (number)·<i>a</i> = (number), divide both sides by the number next to <i>a</i>.");
+    else tips.push(`Put the vertex into vertex form, substitute a point where the parabola meets ${MT(d.sc)}, then solve for <i>a</i>.`);
+    if(Math.sign(val)!==Math.sign(d.a)) tips.push(`Also check the sign. The parabola opens ${d.up?"up":"down"}.`);
+  }
+  tips.push(`The dashed red curve shows a parabola with your <i>a</i>. ${Math.abs(val)>Math.abs(d.a)?"It is narrower than the path.":Math.abs(val)<Math.abs(d.a)?"It is wider than the path.":"Compare it with the path."}`);
+  P.tryA=val; save(); draw();
+  setFb("fbA",bad("Not yet.",tips));
+}
+
+function checkEq(){
+  if(P.eqDone) return;
+  const d=D(), raw=$("eq").value, r=parseExpr(raw);
+  if(r.empty) return setFb("fbEq",{kind:"info",html:"Type the right side of your equation."});
+  if(r.msg) return setFb("fbEq",{kind:"info",html:r.msg});
+  const g=r.f;
+  if(sameFn(g,d.f)){
+    P.eqDone=true; P.tryEq=null; P.eqIn=raw;
+    const xs=(r.s.match(/x/g)||[]).length;
+    P.eqNudge = P.model==="int" && xs!==1;
+    save(); render(); return;
+  }
+  P.tryEq=raw; save(); draw();
+  if(sameFn(g,d.fOther)) return setFb("fbEq",bad("Not yet.",[`That equation would be right if the origin were in the other spot. Your origin is ${P.model==="int"?(d.up?"at the left edge":"where the path starts"):`at ${LV(d.sc)} directly ${d.up?"above":"below"} the vertex`}, so the vertex has different coordinates in your model.`,"The purple dashed curve shows your equation on your axes."]));
+  const c=g(0), A=(g(1)+g(-1)-2*c)/2, B=(g(1)-g(-1))/2;
+  const quad=[3,-2.5,6.2].every(x=>near(g(x),A*x*x+B*x+c,1e-6));
+  if(!quad||Math.abs(A)<1e-12) return setFb("fbEq",bad("Not yet.",["Your equation isn’t a parabola. It needs a squared part: type ^2 or use the x² button.","The purple dashed curve shows your equation."]));
+  const vx=-B/(2*A), vy=c-B*B/(4*A), aOK=near(A,d.a), vOK=near(vx,d.hx,1e-6)&&near(vy,d.V,1e-6);
+  const tips=[];
+  if(aOK&&!vOK){
+    if(near(vx,-d.hx,1e-6)&&near(vy,d.V,1e-6)) tips.push("Your <i>a</i> is right. Check the sign inside the parentheses. In y = <i>a</i>(x − <i>h</i>)<sup>2</sup> + <i>k</i>, the number inside has the opposite sign of the vertex’s x-coordinate.");
+    else tips.push(`Your <i>a</i> is right, but your parabola’s vertex is at (${fmt(vx)}, ${fmt(vy)}). Look again at where the vertex is on your axes.`);
+  } else if(!aOK&&vOK){
+    tips.push(`Your vertex is right. Check <i>a</i>: your equation has <i>a</i> = ${toFrac(A)}.`);
+  } else {
+    tips.push(`Your parabola has its vertex at (${fmt(vx)}, ${fmt(vy)}) and <i>a</i> = ${toFrac(A)}. Check both the vertex and <i>a</i>.`);
+  }
+  tips.push("The purple dashed curve shows your equation. Compare it with the path.");
+  setFb("fbEq",bad("Not yet.",tips));
+}
+
+/* ---------- Render ---------- */
+function render(){
+  const d=D(), sc=d.sc;
+  $("stSolved").textContent=stats.solved; $("stOwn").textContent=stats.own;
+  $("scEmoji").textContent=sc.emoji; $("scName").textContent=sc.title; $("scText").innerHTML=sc.text(P);
+  const up=d.up, done=P.aDone&&P.eqDone;
+  $("chInt").innerHTML=miniIcon(up,"int")+`<span><b>${up?"Origin at an edge":"Origin at the start"}</b><span>${up?`(0, 0) at the left edge, at ${LV(sc)}.`:"(0, 0) where the path leaves the ground."} The origin is an x-intercept.</span></span>`;
+  $("chVtx").innerHTML=miniIcon(up,"vtx")+`<span><b>${up?"Origin above the vertex":"Origin below the vertex"}</b><span>(0, 0) at ${LV(sc)}, directly ${up?"above the lowest":"below the highest"} point. The vertex is on the y-axis.</span></span>`;
+  $("chInt").setAttribute("aria-pressed",String(P.model==="int")); $("chVtx").setAttribute("aria-pressed",String(P.model==="vtx"));
+  $("chInt").disabled=$("chVtx").disabled=P.aDone||P.eqDone;
+  $("step1").classList.toggle("done",!!P.model);
+  $("step2").hidden=$("step3").hidden=!P.model;
+  $("aN").value=P.aIn[0]; $("aD").value=P.aIn[1]; $("eq").value=P.eqIn;
+  $("aN").disabled=$("aD").disabled=$("checkA").disabled=P.aDone;
+  $("eq").disabled=$("sqBtn").disabled=$("checkEq").disabled=P.eqDone;
+  $("step2").classList.toggle("done",P.aDone); $("step3").classList.toggle("done",P.eqDone);
+  if(P.aDone) setFb("fbA",{kind:"good",html:`<span class="head">Correct!</span> <span class="m"><i>a</i> = ${frac(d.an,d.ad)}</span>. It is ${up?"positive, so the parabola opens up":"negative, so the parabola opens down"}.`});
+  else if(fb.fbA) setFb("fbA",fb.fbA); else setFb("fbA",null);
+  if(P.eqDone) setFb("fbEq",{kind:"good",html:`<span class="head">Correct!</span> Your equation matches the path.${P.eqNudge?`<span class="note">Your equation works. Vertex form is preferred because it shows the vertex right in the equation: ${eqHTML(d)}</span>`:""}`});
+  else if(fb.fbEq) setFb("fbEq",fb.fbEq); else setFb("fbEq",null);
+  updatePreview();
+  $("doneBox").hidden=!done;
+  if(done && !P.counted){ P.counted=true; stats.solved++; if(!P.helpUsed) stats.own++; save(); $("stSolved").textContent=stats.solved; $("stOwn").textContent=stats.own; }
+  if(done) $("doneText").innerHTML=(P.helpUsed?"You used help on this one. Try the next one on your own!":"You did it on your own. Nice work!");
+  renderHelp();
+  draw();
+}
+function updatePreview(){
+  const v=$("eq").value.trim();
+  if(!v||P.eqDone){ $("preview").innerHTML=""; return; }
+  let t=esc(v.replace(/^y\s*=\s*/i,"")).replace(/[−–—-]/g,M).replace(/\*/g,"·")
+    .replace(/\^\(([^)]*)\)/g,"<sup>$1</sup>").replace(/\^(\d+)/g,"<sup>$1</sup>")
+    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,m=>`<sup>${[...m].map(c=>SUP.indexOf(c)).join("")}</sup>`)
+    .replace(/(\d+)\/(\d+)/g,'<span class="fr"><span>$1</span><span>$2</span></span>');
+  $("preview").innerHTML=`Reads as: <span class="m">y = ${t}</span>`;
+}
+
+/* ---------- Events ---------- */
+function choose(m){
+  if(P.aDone||P.eqDone||P.model===m) return;
+  P.model=m; P.tryA=null; P.tryEq=null; P.helpStep=-1; fb={}; save(); render();
+  $("step2").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+$("chInt").addEventListener("click",()=>choose("int"));
+$("chVtx").addEventListener("click",()=>choose("vtx"));
+$("newBtn").addEventListener("click",newProblem);
+$("newBtn2").addEventListener("click",newProblem);
+$("helpBtn").addEventListener("click",()=>{
+  if(P.helpStep>=0){ P.helpStep=-1; }
+  else { P.helpStep=0; if(P.model&&!(P.aDone&&P.eqDone)) P.helpUsed=true; }
+  save(); renderHelp(); draw();
+});
+$("helpNext").addEventListener("click",()=>{ P.helpStep++; save(); renderHelp(); draw(); const li=$("helpList").lastElementChild; if(li) li.scrollIntoView({behavior:"smooth",block:"nearest"}); });
+$("helpHide").addEventListener("click",()=>{ P.helpStep=-1; save(); renderHelp(); draw(); $("helpBtn").focus(); });
+["aN","aD"].forEach((id,i)=>{
+  $(id).addEventListener("input",()=>{ P.aIn[i]=$(id).value; save(); setFb("fbA",null); });
+  $(id).addEventListener("keydown",e=>{ if(e.key==="Enter"){ if(id==="aN") $("aD").focus(); else checkA(); }});
+});
+$("checkA").addEventListener("click",checkA);
+$("checkEq").addEventListener("click",checkEq);
+
+/* Exponent box: ^ raises the next digits; → or Tab drops back down. */
+let expMode=false;
+function setExp(on){ expMode=on; $("eq").classList.toggle("expmode",on); $("expFlag").hidden=!on; }
+function insertAtCaret(el,txt){ const a=el.selectionStart??el.value.length, b=el.selectionEnd??a; el.setRangeText(txt,a,b,"end"); el.dispatchEvent(new Event("input")); }
+$("eq").addEventListener("keydown",e=>{
+  if(e.key==="^"){ e.preventDefault(); setExp(true); return; }
+  if(expMode){
+    if(/^\d$/.test(e.key)){ e.preventDefault(); insertAtCaret($("eq"),SUP[+e.key]); return; }
+    if(e.key==="ArrowRight"||e.key==="Tab"){ e.preventDefault(); setExp(false); return; }
+    if(e.key!=="Shift") setExp(false);
+  }
+  if(e.key==="Enter") checkEq();
+});
+$("eq").addEventListener("blur",()=>setExp(false));
+$("eq").addEventListener("input",()=>{
+  const el=$("eq"), v=el.value;
+  if(/\^\d/.test(v)){ // phones: turn ^2 into ²
+    const pos=el.selectionStart; let shift=0;
+    const nv=v.replace(/\^(\d+)/g,(m,dg,off)=>{ if(off<pos) shift+=1; return [...dg].map(c=>SUP[+c]).join(""); });
+    el.value=nv; try{el.setSelectionRange(pos-shift,pos-shift);}catch(e){}
+  }
+  P.eqIn=el.value; save(); setFb("fbEq",null); updatePreview();
+});
+$("sqBtn").addEventListener("click",()=>{ const el=$("eq"); el.focus(); insertAtCaret(el,"²"); });
+$("resetStats").addEventListener("click",()=>{ if(confirm("Reset your Solved and On your own counts to 0?")){ stats={solved:0,own:0}; save(); render(); } });
+
+if(!P) newProblem(); else render();
+window.__pp={get P(){return P;},D,parseExpr,sameFn,helpSteps,newProblem,render,SC};
+})();
+</script>
+</body>
+</html>
